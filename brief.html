@@ -320,7 +320,7 @@ function summary(o,p){
   const L=(a,b)=>`${a}: ${Array.isArray(b)?(b.join(', ')||'—'):(b||'—')}`;
   return [`Бриф ученика: ${o.name||'без имени'}`,
    L('Telegram',o.tg),L('Чем занят',o.job),L('Зачем',o.why),
-   L('Первый ролик',o.first),L('Стиль',o.style),L('Референсы',o.refs),...(REFV.length?[`Видео-референс: ${REFV.map(f=>f.name).join(', ')} (прикреплено в чате)`]:[]),
+   L('Первый ролик',o.first),L('Стиль',o.style),L('Референсы',o.refs),...(REFV.length?[`Видео-референс: ${REFV.map(f=>f.name).join(', ')} (прикреплено)`]:[]),
    'Уровень 0–3: '+LV.map(([k,t])=>`${SKN[k]} ${p.L[k]}`).join(', '),
    L('Время',o.hours),L('Бюджет',o.budget),L('Видео из шотов',o.shots),
    ].join('\n');
@@ -365,7 +365,7 @@ $('#refv').addEventListener('change',e=>{
 // Адрес приёмника (Google Apps Script). Пусто — отправка через окно Telegram.
 // Ник преподавателя в Telegram без @: кнопка откроет чат с ним, ответы уже вписаны.
 const TG_USER='Jdrobyshev';
-const ENDPOINT='';let FAILED=false;
+const ENDPOINT='https://script.google.com/macros/s/AKfycbxoPg5wZpPi8Jx_jGTlPRjvwdXhhc6uC-b3Jt6DCoh25fqTIF2Jym_u6reHQKhzXUo_/exec';let FAILED=false;
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 if(ENDPOINT)$('#tgnote').textContent='';
 else if(TG_USER)$('#tgnote').textContent='Откроется Telegram с готовым сообщением — останется нажать «Отправить».';
