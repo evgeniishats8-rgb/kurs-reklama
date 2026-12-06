@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Реклама нейросетью · JDROBYSHEV</title>
+<style>
+/* VOICE: JDROBYSHEV, как на его сайте: коротко, с иронией («ни одна камера не пострадала»)
+   IDEA: каждый слайд — холст ComfyUI: ноды с моно-шапками, провода между ними, рамки распознавания
+   PICTURE: кейс Smartavia (лист → промт → локация → аниматик → дубли), 7 фильмов шортлиста Higgsfield, свои шоты
+   COLOUR and TYPE: токены сайта: #09090b, панели #0f1013, бумага #e9e7e1, голо #8fd6ff; Roboto Flex тонкий, Onest, JetBrains Mono
+   LAYOUT: горизонтальная лента 16:9, шапка как у сайта, снизу очередь слайдов */
+@font-face{font-family:Flex;src:url(m/f/roboto-flex-cyrillic-full-normal.woff2) format("woff2");font-weight:100 1000;font-stretch:25% 151%;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Flex;src:url(m/f/roboto-flex-latin-full-normal.woff2) format("woff2");font-weight:100 1000;font-stretch:25% 151%;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193}
+@font-face{font-family:Onest;src:url(m/f/onest-cyrillic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Onest;src:url(m/f/onest-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Mono;src:url(m/f/jetbrains-mono-cyrillic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Mono;src:url(m/f/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:dark;--ink:#09090b;--panel:#0f1013;--bar:#15161a;--paper:#e9e7e1;--line:rgba(233,231,225,.13);--line2:rgba(233,231,225,.26);--mute:#8b8a86;--dim:#5b5b59;--holo:#8fd6ff;--dot:rgba(233,231,225,.1);--text2:#c9c7c0;--ease:cubic-bezier(.16,1,.3,1);--gut:clamp(14px,1.7vw,26px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper)}
+body{font:400 15px/1.55 Onest,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:Flex,system-ui,sans-serif;font-weight:260;font-stretch:96%;letter-spacing:-.025em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.2vw,80px)}
+h2{font-size:clamp(30px,3.5vw,54px);margin-bottom:14px}
+h2 em,h1 em{font-style:normal;color:var(--holo)}
+p{margin:0 0 9px;max-width:62ch}
+.mono,.nh,code{font-family:Mono,ui-monospace,monospace}
+.mono{font-size:11.5px;color:var(--mute);letter-spacing:.01em}
+.t2{color:var(--text2)}
+/* шапка как у сайта */
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px var(--gut);font:400 12px/1 Mono,monospace;pointer-events:none}
+.top b{font-weight:400;letter-spacing:.14em}.top span{color:var(--mute)}
+.deck{display:flex;height:100svh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100vw;height:100svh;scroll-snap-align:start;position:relative;overflow:hidden auto;padding:54px var(--gut) 70px;display:flex;flex-direction:column;justify-content:center;background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:22px 22px}
+/* нода */
+.nd{background:var(--panel);border:1px solid var(--line);border-radius:7px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.nh{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;background:var(--bar);border-bottom:1px solid var(--line);font-size:11px;color:var(--text2);flex:none}
+.nh i{width:7px;height:7px;border-radius:50%;background:var(--dim)}.nh i.h{background:var(--holo);box-shadow:0 0 8px var(--holo)}
+.nh span{margin-left:auto;color:var(--dim)}
+.nb{padding:14px;flex:1}
+.nb.np{padding:0}
+.nd video,.nd img{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.paperb{background:var(--paper);color:#141416}.paperb .mono{color:#6f6d67}
+.wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wire path{fill:none;stroke:var(--line2);stroke-width:1.3}
+.wire circle{fill:var(--panel);stroke:var(--line2)}
+.g{display:grid;gap:var(--gut);position:relative;z-index:1}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font:400 12px/1.4 Mono,monospace}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right}
+.big{font:200 clamp(56px,7vw,112px)/.9 Flex,sans-serif;letter-spacing:-.04em;font-stretch:90%}
+.fr{overflow:hidden;border-bottom:1px solid var(--line);aspect-ratio:21/9;flex:none}
+.fr img{height:100%}
+#s4 .fr{aspect-ratio:16/9}#s4 .nb{padding:10px 12px}#s4>.g{margin-top:6px!important}#s10 .nb.np{flex:none}#s10 .nb.np img{height:auto}
+#s4 .nb .t2{margin-top:0;font-size:13.5px!important}#s4 .nb .mono{margin:6px 0}
+.hs{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.strip figure{margin:0;position:relative;border:1px solid var(--line);border-radius:5px;overflow:hidden;aspect-ratio:21/9}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.strip figcaption{position:absolute;left:6px;bottom:5px;font:400 10px/1 Mono,monospace;color:var(--paper);background:rgba(9,9,11,.7);padding:3px 5px}
+.cred{font:400 10.5px/1.3 Mono,monospace;color:var(--dim);margin-top:8px}
+.ver{font:300 19px/1.25 Flex,sans-serif;margin:0}
+.box{position:absolute;border:1px solid var(--holo);z-index:3;pointer-events:none}
+.box span{position:absolute;top:-19px;left:-1px;background:var(--holo);color:#05121a;font:400 10.5px/1 Mono,monospace;padding:4px 6px;white-space:nowrap}
+.watch{display:inline-block;margin-top:8px;font:400 12px/1 Mono,monospace;color:var(--holo);text-decoration:none;border-bottom:1px solid rgba(143,214,255,.35);padding-bottom:3px}.watch:hover{border-color:var(--holo)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;background:var(--holo);color:#05121a;font:400 14px/1 Mono,monospace;text-decoration:none;border-radius:4px;position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 4.5s var(--ease) infinite}
+@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+pre{margin:0;white-space:pre-wrap;font:400 12px/1.6 Mono,monospace;color:var(--text2)}
+pre em{font-style:normal;color:#05121a;background:var(--holo);padding:0 4px}
+pre b{font-weight:400;color:var(--paper);background:rgba(233,231,225,.12);padding:0 3px}
+.cons{font:400 11.5px/1.7 Mono,monospace;color:var(--mute)}.cons b{font-weight:400;color:var(--holo)}
+.lst{list-style:none;padding:0;margin:0;counter-reset:n}
+.lst li{display:grid;grid-template-columns:30px 1fr;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.lst li::before{counter-increment:n;content:counter(n,decimal-leading-zero);font:400 11px/2 Mono,monospace;color:var(--dim)}
+.paperb .lst li{border-color:rgba(20,20,22,.14)}
+.nd .vert{aspect-ratio:9/16;height:min(58vh,560px);width:auto;max-width:100%}
+.lab{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font:400 11px/1.3 Mono,monospace;color:var(--mute);border-top:1px solid var(--line)}
+.lab b{font-weight:400;color:var(--paper)}
+.bars div{display:grid;grid-template-columns:150px 1fr 60px;align-items:center;gap:12px;font:400 12px/1 Mono,monospace;padding:5px 0}
+.bars i{display:block;height:8px;background:var(--line2);position:relative}.bars i b{position:absolute;inset:0 auto 0 0;background:var(--holo)}
+.bars span{color:var(--mute);text-align:right}
+/* появление */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.act .rv{opacity:1;transform:none}.act .d1{transition-delay:.1s}.act .d2{transition-delay:.2s}.act .d3{transition-delay:.3s}.act .d4{transition-delay:.4s}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px var(--gut);background:linear-gradient(0deg,var(--ink) 40%,transparent)}
+.bar button{height:34px;padding:0 14px;border:1px solid var(--line2);background:var(--panel);color:var(--paper);font:400 12px/1 Mono,monospace;border-radius:4px;cursor:pointer}
+.bar button:hover{border-color:var(--holo);color:var(--holo)}
+.bar button:focus-visible,a:focus-visible{outline:2px solid var(--holo);outline-offset:2px}
+.q{display:flex;gap:3px;flex:1}.q i{flex:1;max-width:34px;height:10px;border:1px solid var(--line2);border-radius:2px}.q i.done{background:var(--line2)}.q i.on{background:var(--holo);border-color:var(--holo)}
+@media(max-width:1000px){#sprog .g{grid-template-columns:repeat(2,minmax(0,1fr))!important}.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.c3.keep{grid-template-columns:repeat(3,minmax(0,1fr))}.split,.split.r{grid-template-columns:1fr!important}.wire{display:none}.box{display:none}}
+@media(max-width:620px){.c2,.c3,.c4{grid-template-columns:1fr}.s{justify-content:flex-start;padding-top:48px}.nd .vert{height:auto;width:100%}.bars div{grid-template-columns:96px 1fr 56px}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.btn::after{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><b>JDROBYSHEV*</b><span id="cnt">01 / 19</span></header>
+<main class="deck" id="deck">
+
+<!-- 01 -->
+<section class="s" id="s1">
+  <div class="g split" style="grid-template-columns:minmax(0,4fr) minmax(0,7fr);align-items:stretch">
+    <div class="g" style="grid-template-rows:auto 1fr auto">
+      <div class="nd rv"><div class="nh"><i class="h"></i>Note<span>#01</span></div><div class="nb"><h1>Реклама <em>нейросетью</em></h1><p class="t2" style="margin-top:14px">От идеи до готового ролика. Ни одна камера не пострадала.</p></div></div>
+      <div class="nd rv d1"><div class="nh"><i></i>KSampler<span>#02</span></div><div class="nb"><dl class="kv" style="margin:0"><dt>бриф</dt><dd>5 минут</dd><dt>занятий</dt><dd>10</dd><dt>недель</dt><dd>8–10</dd><dt>пример</dt><dd>Googly</dd></dl></div></div>
+      <div class="rv d2"><a class="btn" href="#sbrief" id="start">Листать →</a><p class="mono" style="margin-top:10px">Стрелки ← → на клавиатуре или кнопки внизу</p></div>
+    </div>
+    <div class="nd rv d1" style="min-height:62vh"><div class="nh"><i class="h"></i>Preview · Googly<span id="tc">00:00:00</span></div><div class="nb np" style="position:relative">
+      <video class="hs" src="m/hf/g_squirrel.mp4" poster="m/hf/g_squirrel.jpg" muted loop playsinline preload="auto" aria-label="Googly: войлочная белка с глазами-гугликами"></video>
+      <div class="box" style="left:30%;top:36%;width:37%;height:26%"><span data-p="97">гуглики 0 %</span></div>
+      <div class="box" style="left:22%;top:6%;width:62%;height:90%"><span data-p="44">белка 0 %</span></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="s" id="sbrief">
+  <p class="mono rv" style="color:var(--holo)">ШАГ 0</p>
+  <h2 class="rv">Сначала <em>бриф</em></h2>
+  <p class="t2 rv d1">Чтобы понять, с чего тебе начать.</p>
+  <div style="position:relative;margin-top:16px">
+    <svg class="wire" id="wb"></svg>
+    <div class="g c3" id="bflow" style="column-gap:calc(var(--gut)*2.4)"><div class="nd rv d1"><div class="nh"><i class="h"></i>step_01<span>5 мин</span></div><div class="nb"><div class="big">1</div><p style="font:300 24px/1.2 Flex;margin:12px 0 0">Ответь на вопросы</p></div></div><div class="nd rv d2"><div class="nh"><i></i>step_02<span>по желанию</span></div><div class="nb"><div class="big">2</div><p style="font:300 24px/1.2 Flex;margin:12px 0 0">Прикрепи ролик, который нравится</p></div></div><div class="nd rv d3"><div class="nh"><i></i>step_03<span>Telegram</span></div><div class="nb"><div class="big">3</div><p style="font:300 24px/1.2 Flex;margin:12px 0 0">Отправь</p></div></div></div>
+  </div>
+  <div class="rv d4" style="margin-top:18px"><a class="btn" href="brief.html">Пройти бриф →</a></div>
+</section>
+
+<section class="s" id="sprog">
+  <h2 class="rv">Программа курса: <em>10 тем</em></h2>
+  <p class="t2 rv d1">От идеи до запуска.</p>
+  <div class="g" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px"><div class="nd rv d1"><div class="nh"><i class="h"></i>module_01<span>1 нед.</span></div><div class="nb"><p style="font:300 21px/1.15 Flex;margin:0">Про что ролик и чем зацепить</p></div></div><div class="nd rv d1"><div class="nh"><i></i>module_02<span>3–4 дня</span></div><div class="nb"><p style="font:300 21px/1.15 Flex;margin:0">Какие нейросети брать и сколько стоит</p></div></div><div class="nd rv d1"><div class="nh"><i></i>module_03<span>1 нед.</span></div><div class="nb"><p style="font:300 21px/1.15 Flex;margin:0">Сценарий: что в каждом кадре</p></div></div><div class="nd rv d1"><div class="nh"><i></i>module_04<span>1 нед.</span></div><div class="nb"><p style="font:300 21px/1.15 Flex;margin:0">Рисуем героя, продукт и место</p></div></div><div class="nd rv d2"><div class="nh"><i></i>module_05<span>1 нед.</span></div><div class="nb"><p style="font:300 21px/1.15 Flex;margin:0">Как объяснить нейросети, что нарисовать</p></div></div><div class="nd rv d2"><div class="nh"><i></i>module_06<span>1–2 нед.</span></div><div class="nb"><p style="font:300 21px/1.15 Flex;margin:0">Оживляем картинку</p></div></div><div class="nd rv d2"><div class="nh"><i></i>module_07<span>3–4 дня</span></div><div class="nb"><p style="font:300 21px/1.15 Flex;margin:0">Сначала пробы, потом финал</p></div></div><div class="nd rv d2"><div class="nh"><i></i>module_08<span>3–4 дня</span></div><div class="nb"><p style="font:300 21px/1.15 Flex;margin:0">Голос, музыка и звуки</p></div></div><div class="nd rv d3"><div class="nh"><i></i>module_09<span>1 нед.</span></div><div class="nb"><p style="font:300 21px/1.15 Flex;margin:0">Собираем ролик</p></div></div><div class="nd rv d3"><div class="nh"><i></i>module_10<span>2 нед.</span></div><div class="nb"><p style="font:300 21px/1.15 Flex;margin:0">Запускаем рекламу</p></div></div></div>
+</section>
+
+<section class="s" id="sgain">
+  <p class="mono rv" style="color:var(--holo)">БАЗА, КОТОРАЯ ПРИГОДИТСЯ ВЕЗДЕ</p>
+  <h2 class="rv">Что останется <em>после курса</em></h2>
+  <p class="t2 rv d1">Работает для любого продукта.</p>
+  <div class="g c4" style="margin-top:16px"><div class="nd rv d1"><div class="nh"><i class="h"></i>pipeline<span>01</span></div><div class="nb"><p style="font:300 24px/1.15 Flex;margin:0 0 10px">Понятный порядок</p><p class="t2" style="font-size:15px">Идея → картинка → видео → монтаж</p></div></div><div class="nd rv d2"><div class="nh"><i></i>prompts<span>02</span></div><div class="nb"><p style="font:300 24px/1.15 Flex;margin:0 0 10px">Готовые запросы</p><p class="t2" style="font-size:15px">Меняешь пару слов под свой продукт</p></div></div><div class="nd rv d3"><div class="nh"><i></i>portfolio<span>03</span></div><div class="nb"><p style="font:300 24px/1.15 Flex;margin:0 0 10px">3 ролика в портфолио</p><p class="t2" style="font-size:15px">С ними можно идти к клиентам</p></div></div><div class="nd rv d4"><div class="nh"><i></i>price<span>04</span></div><div class="nb"><p style="font:300 24px/1.15 Flex;margin:0 0 10px">Цена ролика</p><p class="t2" style="font-size:15px">Посчитаешь до начала работы</p></div></div></div>
+</section>
+
+<section class="s" id="s4">
+  <h2 class="rv">Примеры: <em>просто посмотри</em></h2>
+  <p class="t2 rv d1">Фильмы, целиком сделанные нейросетью.</p>
+  <div class="g" style="margin-top:12px;grid-template-columns:repeat(5,minmax(0,1fr))"><div class="nd rv d1"><div class="nh"><i class="h"></i>ANTHROPY</div><div class="fr"><video src="m/hf/f_anthropy.mp4" poster="m/hf/f_anthropy.jpg" muted loop playsinline preload="none" aria-label="Кусочек фильма ANTHROPY"></video></div><div class="nb"><a class="watch" href="https://higgsfield.ai/@kasheev/projects/anthropy" target="_blank" rel="noopener">▶ смотреть фильм</a></div></div><div class="nd rv d1"><div class="nh"><i></i>KARP</div><div class="fr"><video src="m/hf/f_karp.mp4" poster="m/hf/f_karp.jpg" muted loop playsinline preload="none" aria-label="Кусочек фильма KARP"></video></div><div class="nb"><a class="watch" href="https://higgsfield.ai/@seriouscarrot1280/projects/karp" target="_blank" rel="noopener">▶ смотреть фильм</a></div></div><div class="nd rv d1"><div class="nh"><i></i>Hide and Seek</div><div class="fr"><video src="m/hf/f_hide.mp4" poster="m/hf/f_hide.jpg" muted loop playsinline preload="none" aria-label="Кусочек фильма Hide and Seek"></video></div><div class="nb"><a class="watch" href="https://higgsfield.ai/@fedor_korolev/projects/hide-and-seek" target="_blank" rel="noopener">▶ смотреть фильм</a></div></div><div class="nd rv d2"><div class="nh"><i></i>DREAMER</div><div class="fr"><video src="m/hf/f_dreamer.mp4" poster="m/hf/f_dreamer.jpg" muted loop playsinline preload="none" aria-label="Кусочек фильма DREAMER"></video></div><div class="nb"><a class="watch" href="https://higgsfield.ai/@runde/projects/dreamer" target="_blank" rel="noopener">▶ смотреть фильм</a></div></div><div class="nd rv d2"><div class="nh"><i></i>THE HUNT</div><div class="fr"><video src="m/hf/f_hunt.mp4" poster="m/hf/f_hunt.jpg" muted loop playsinline preload="none" aria-label="Кусочек фильма THE HUNT"></video></div><div class="nb"><a class="watch" href="https://higgsfield.ai/@jacob_everett/projects/the-hunt" target="_blank" rel="noopener">▶ смотреть фильм</a></div></div><div class="nd rv d2"><div class="nh"><i></i>Leviathan</div><div class="fr"><video src="m/hf/f_leviathan.mp4" poster="m/hf/f_leviathan.jpg" muted loop playsinline preload="none" aria-label="Кусочек фильма Leviathan"></video></div><div class="nb"><a class="watch" href="https://higgsfield.ai/@rcn/projects/leviathan-short-film" target="_blank" rel="noopener">▶ смотреть фильм</a></div></div><div class="nd rv d3"><div class="nh"><i></i>HOMEWARD</div><div class="fr"><video src="m/hf/f_homeward.mp4" poster="m/hf/f_homeward.jpg" muted loop playsinline preload="none" aria-label="Кусочек фильма HOMEWARD"></video></div><div class="nb"><a class="watch" href="https://higgsfield.ai/@barsaa_prompts/projects/homeward" target="_blank" rel="noopener">▶ смотреть фильм</a></div></div><div class="nd rv d3"><div class="nh"><i></i>Locker</div><div class="fr"><video src="m/hf/f_locker.mp4" poster="m/hf/f_locker.jpg" muted loop playsinline preload="none" aria-label="Кусочек фильма Locker"></video></div><div class="nb"><a class="watch" href="https://higgsfield.ai/@reel_akz/projects/locker" target="_blank" rel="noopener">▶ смотреть фильм</a></div></div><div class="nd rv d3"><div class="nh"><i></i>And first place…</div><div class="fr"><video src="m/hf/f_satire.mp4" poster="m/hf/f_satire.jpg" muted loop playsinline preload="none" aria-label="Кусочек фильма And first place…"></video></div><div class="nb"><a class="watch" href="https://higgsfield.ai/@shestak/projects/and-first-place-and-200-000-goes-to" target="_blank" rel="noopener">▶ смотреть фильм</a></div></div><div class="nd rv d4"><div class="nb" style="display:flex;flex-direction:column;justify-content:center;gap:12px"><p class="t2" style="font-size:14px">Ещё фильмы:</p><a class="btn" href="https://higgsfield.ai/contests/talent-contest" target="_blank" rel="noopener">Смотреть →</a></div></div></div>
+</section>
+
+<section class="s" id="s6">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЕ 01 · ПРО ЧТО РОЛИК</p>
+  <div class="g split" style="grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center">
+    <div><h2 class="rv">Первые 2 секунды <em>решают всё</em></h2>
+    <p class="t2 rv d1">Придумай 10 вариантов начала — оставь 3 лучших.</p></div>
+    <div class="nd paperb rv d2"><div class="nh" style="background:#dcd9d2;color:#141416;border-color:rgba(20,20,22,.12)"><i class="h"></i>Начало ролика<span>3 из 10</span></div><div class="nb">
+      <ol class="lst">
+        <li><span style="font:300 22px/1.2 Flex">«Этот зал хлопает не мне. Его нарисовала нейросеть за 40 минут»</span></li>
+        <li><span style="font:300 22px/1.2 Flex">«Раньше для такого кадра звали массовку из 200 человек. Мне хватило ноутбука»</span></li>
+        <li><span style="font:300 22px/1.2 Flex">«Найди в кадре, что тут ненастоящее»</span></li>
+      </ol></div></div>
+  </div>
+</section>
+
+<section class="s" id="s14">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЕ 02 · КАКИЕ НЕЙРОСЕТИ</p>
+  <h2 class="rv">Нейросети — как актёры: <em>выбери лучшую</em></h2>
+  <div class="g c3" style="margin-top:6px">
+    <div class="nd rv d1"><div class="nh"><i></i>Kling 3.0 Pro<span>10 с</span></div><div class="nb np"><video src="m/kling.mp4" muted loop playsinline preload="none" style="aspect-ratio:16/9"></video></div></div>
+    <div class="nd rv d2"><div class="nh"><i></i>Seedance 2.5<span>10 с</span></div><div class="nb np"><video src="m/seedance.mp4" muted loop playsinline preload="none" style="aspect-ratio:16/9"></video></div></div>
+    <div class="nd rv d3"><div class="nh"><i></i>Wan 3.0<span>10 с</span></div><div class="nb np"><video src="m/wan.mp4" muted loop playsinline preload="none" style="aspect-ratio:16/9"></video></div></div>
+  </div>
+  <p class="t2 rv d4" style="margin-top:14px">Одна и та же сцена от трёх нейросетей.</p>
+</section>
+
+<section class="s" id="s15">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЕ 02 · СКОЛЬКО СТОИТ</p>
+  <h2 class="rv">Пробуй дёшево, <em>финал — в хорошем качестве</em></h2>
+  <div class="g c2" style="margin-top:6px">
+    <div class="nd rv d1"><div class="nh"><i></i>Magi-2 · 1080p<span>4 с</span></div><div class="nb np"><video src="m/mayak_magi.mp4" muted loop playsinline preload="none" style="aspect-ratio:16/9;max-height:42vh"></video></div><div class="lab"><span>проба</span><b style="font:200 32px/1 Flex">≈ 1,2 ₪</b></div></div>
+    <div class="nd rv d2"><div class="nh"><i class="h"></i>Seedance 2.5 · 720p<span>4 с</span></div><div class="nb np"><video src="m/mayak_sd.mp4" muted loop playsinline preload="none" style="aspect-ratio:16/9;max-height:42vh"></video></div><div class="lab"><span>финал</span><b style="font:200 32px/1 Flex;color:var(--holo)">≈ 4,7 ₪</b></div></div>
+  </div>
+</section>
+
+<section class="s" id="s7">
+  <div class="g split" style="grid-template-columns:minmax(0,4fr) minmax(0,7fr);align-items:center">
+    <div>
+      <p class="mono rv" style="color:var(--holo)">ПРИМЕР, НА КОТОРОМ УЧИМСЯ</p>
+      <h2 class="rv">Мультфильм <em>без единого актёра</em></h2>
+      <p class="t2 rv d1">Смешные глаза оживляют лист, белку и машину. Разберём, как это сделано.</p>
+      <dl class="kv rv d2" style="margin-top:14px"><dt>длина</dt><dd>4 минуты</dd><dt>актёров</dt><dd>0</dd><dt>камер</dt><dd>0</dd></dl>
+      <p class="cred rv d3">Автор @machinamachina · Higgsfield</p>
+    </div>
+    <div class="rv d2">
+      <div class="nd"><div class="nh"><i class="h"></i>Preview · googly<span>2:45</span></div><div class="nb np"><video src="m/hf/g_coast.mp4" poster="m/hf/g_coast.jpg" muted loop playsinline preload="none" aria-label="Машина с глазами-гугликами у космодрома на закате" style="aspect-ratio:21/9"></video></div></div>
+      <div class="strip">
+        <figure><img src="m/hf/g_forest.jpg" alt="Лес в лучах солнца"><figcaption>0:40</figcaption></figure>
+        <figure><img src="m/hf/g_leaf.jpg" alt="Глаза-гуглики на кленовом листе"><figcaption>0:28</figcaption></figure>
+        <figure><img src="m/hf/g_eye.jpg" alt="Макро: глаз белки"><figcaption>0:58</figcaption></figure>
+        <figure><img src="m/hf/g_car.jpg" alt="Белка на капоте, глаза на лобовом стекле"><figcaption>1:35</figcaption></figure>
+        <figure><img src="m/hf/g_nose.jpg" alt="Глаза на носу ракеты в облаках"><figcaption>3:52</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="svg">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЯ 04–07 · ВИДЕО ПО ШАГАМ</p>
+  <h2 class="rv">Как из кадра <em>получается видео</em></h2>
+  <div style="position:relative;margin-top:14px">
+    <svg class="wire" id="wvg"></svg>
+    <div class="g c4" id="vgflow" style="column-gap:calc(var(--gut)*2)"><div class="nd rv d1"><div class="nh"><i></i>герой<span>01</span></div><div class="nb np"><img src="m/hf/googly_squirrel.jpg" alt="Белка со всех сторон на сером фоне" style="aspect-ratio:16/10;object-fit:cover"></div><div class="lab"><span>шаг 1</span><b style="font:300 18px/1.2 Flex">Рисуем героя</b></div></div><div class="nd rv d2"><div class="nh"><i></i>кадр<span>02</span></div><div class="nb np"><img src="m/hf/g_squirrel.jpg" alt="Белка в лесу: готовый кадр" style="aspect-ratio:16/10;object-fit:cover"></div><div class="lab"><span>шаг 2</span><b style="font:300 18px/1.2 Flex">Ставим его в кадр</b></div></div><div class="nd rv d3"><div class="nh"><i></i>запрос<span>03</span></div><div class="nb np"><div style="aspect-ratio:16/10;display:flex;align-items:center;padding:14px;font:300 17px/1.35 Flex">«Белка замечает лист с глазами и замирает. Камера медленно подъезжает. 5 секунд.»</div></div><div class="lab"><span>шаг 3</span><b style="font:300 18px/1.2 Flex">Пишем, что происходит</b></div></div><div class="nd rv d4"><div class="nh"><i class="h"></i>шот<span>04</span></div><div class="nb np"><video src="m/hf/g_squirrel.mp4" poster="m/hf/g_squirrel.jpg" muted loop playsinline preload="none" aria-label="Белка в движении" style="aspect-ratio:16/10;object-fit:cover"></video></div><div class="lab"><span>шаг 4</span><b style="font:300 18px/1.2 Flex">Получаем кусочек видео</b></div></div></div>
+  </div>
+  <p class="t2 rv d4" style="margin-top:16px">Шот — один кусочек видео на 4–10 секунд. Из 10–15 шотов собирается ролик.</p>
+</section>
+
+<section class="s" id="s8">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЕ 04 · ГЕРОЙ</p>
+  <h2 class="rv">Сначала рисуем героя <em>со всех сторон</em></h2>
+  <div class="g c3" style="margin-top:6px">
+    <div class="nd rv d1"><div class="nh"><i class="h"></i>squirrel_sheet<span>Characters</span></div><div class="nb np"><img src="m/hf/googly_squirrel.jpg" alt="Лист белки: сбоку, спереди, крупно" style="aspect-ratio:16/9"></div><div class="lab"><span>3 ракурса, серый фон</span><b>белка</b></div></div>
+    <div class="nd rv d2"><div class="nh"><i></i>kids_sheet<span>Characters</span></div><div class="nb np"><img src="m/hf/googly_kids.jpg" alt="Лист детей: спереди, сбоку, сзади, крупно" style="aspect-ratio:16/9"></div><div class="lab"><span>рост, ¾, спина, лица</span><b>дети</b></div></div>
+    <div class="nd rv d3"><div class="nh"><i></i>eyes_emotions<span>Objects</span></div><div class="nb np"><img src="m/hf/googly_eyes.jpg" alt="Лист эмоций глаз-гугликов: 11 состояний с подписями" style="aspect-ratio:16/9"></div><div class="lab"><span>11 эмоций с подписями</span><b>глаза</b></div></div>
+  </div>
+  <p class="t2 rv d4" style="margin-top:12px">Так нейросеть запомнит, как он выглядит.</p>
+</section>
+
+<section class="s" id="s9">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЕ 04 · ГЕРОЙ В КАДРЕ</p>
+  <h2 class="rv">Героя берём, <em>фон рисуем новый</em></h2>
+  <div class="g split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:6px;align-items:start">
+    <div class="nd rv d1"><div class="nh"><i></i>squirrel_sheet<span>Nano Banana 2</span></div><div class="nb np"><img src="m/hf/googly_squirrel.jpg" alt="Лист белки на сером фоне" style="aspect-ratio:21/9"></div><div class="lab"><span>серый фон, студийный свет</span><b>вход</b></div></div>
+    <div class="nd rv d2"><div class="nh"><i class="h"></i>shot_06 · the squirrel<span>Seedance 2.5</span></div><div class="nb np"><video src="m/hf/g_squirrel.mp4" poster="m/hf/g_squirrel.jpg" muted loop playsinline preload="none" aria-label="Та же белка в лесу на закате" style="aspect-ratio:21/9"></video></div><div class="lab"><span>лес, закатный контровой</span><b>выход</b></div></div>
+  </div>
+  <div class="nd rv d3" style="margin-top:12px"><div class="nh"><i></i>Что пишем нейросети<span>перевод</span></div><div class="nb">
+<pre style="white-space:pre-wrap">«Белка — <b>точно как на листе</b>: шерсть, уши, хвост, мордочка. <em>Фон и свет с листа не бери.</em>»</pre></div></div>
+  
+</section>
+
+<section class="s" id="s13">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЕ 04 · ПРОДУКТ</p>
+  <h2 class="rv">Продукт рисуем <em>так же, как героя</em></h2>
+  <div style="position:relative">
+  <svg class="wire" id="w13"></svg>
+  <div class="g c3" id="vaelo" style="column-gap:calc(var(--gut)*2)">
+    <div class="nd rv d1"><div class="nh"><i></i>biplane_sheet<span>Objects</span></div><div class="nb np"><img src="m/hf/googly_plane.jpg" alt="Лист биплана: три ракурса, глаза на капоте" style="aspect-ratio:16/9"></div><div class="lab"><span>лист объекта</span><b>01</b></div></div>
+    <div class="nd rv d2"><div class="nh"><i></i>shot_07 · the car<span>Used Shots</span></div><div class="nb np"><video src="m/hf/g_car.mp4" poster="m/hf/g_car.jpg" muted loop playsinline preload="none" aria-label="Глаза на лобовом стекле машины" style="aspect-ratio:16/9"></video></div><div class="lab"><span>машина ожила</span><b>02</b></div></div>
+    <div class="nd rv d3"><div class="nh"><i class="h"></i>shot_20 · the climb<span>Used Shots</span></div><div class="nb np"><video src="m/hf/g_nose.mp4" poster="m/hf/g_nose.jpg" muted loop playsinline preload="none" aria-label="Глаза на носу ракеты" style="aspect-ratio:16/9"></video></div><div class="lab"><span>финал: ракета</span><b>03</b></div></div>
+  </div></div>
+  <p class="t2 rv d4" style="margin-top:14px">Иначе логотип и форма будут меняться от кадра к кадру.</p>
+</section>
+
+<section class="s" id="s10">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЕ 05 · КАК ОБЪЯСНИТЬ НЕЙРОСЕТИ</p>
+  <div class="g split" style="grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center">
+    <div class="nd rv d1"><div class="nh"><i class="h"></i>Что пишем нейросети<span>перевод · 10 с</span></div><div class="nb">
+<pre style="font-size:14px;line-height:1.7;white-space:pre-wrap"><em>Кадр:</em> вид сверху, глаза на листе просыпаются. <b>10 секунд.</b>
+<em>Камера:</em> медленно опускается, <b>не крутится.</b>
+<em>Действие:</em> 0–6 с камера опускается, на 6,5 с зрачки смотрят влево.
+<em>Запрет:</em> <b>ничего не дрожит и не плывёт.</b></pre></div>
+      <div class="nb np" style="border-top:1px solid var(--line)"><video src="m/hf/g_leaf.mp4" poster="m/hf/g_leaf.jpg" muted loop playsinline preload="none" aria-label="Результат: глаза-гуглики на кленовом листе" style="aspect-ratio:21/9;height:auto"></video></div></div>
+    <div>
+      <h2 class="rv">Запрос к нейросети: <em>8 пунктов</em></h2>
+      <ol class="lst rv d2"><li><span>Что в кадре</span></li><li><span>Мир</span></li><li><span>Референсы</span></li><li><span>Объекты</span></li><li><span>Камера</span></li><li><span>Действие по секундам</span></li><li><span>Свет</span></li><li><span>Плёнка</span></li></ol>
+      <p class="mono rv d3" style="margin-top:10px">На 10 секунд видео — около страницы текста</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="s12">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЕ 06 · ОЖИВЛЯЕМ КАРТИНКУ</p>
+  <div class="g split" style="grid-template-columns:minmax(0,4fr) minmax(0,7fr);align-items:center">
+    <div>
+      <h2 class="rv">Несколько кадров <em>за один раз</em></h2>
+      <p class="t2 rv d1">Нейросеть снимает до 10 кадров подряд.</p>
+      <div class="g rv d2" style="margin-top:14px;grid-template-columns:1fr 1fr"><div class="nd"><div class="nh"><i></i>пробы<span>дёшево</span></div><div class="nb"><div class="big">22</div></div></div><div class="nd"><div class="nh"><i class="h"></i>финал<span>качество</span></div><div class="nb"><div class="big">4</div></div></div></div>
+      <p class="mono rv d3" style="margin-top:10px">Пробуем дёшево, в финал — только лучшее</p>
+    </div>
+    <div class="nd rv d2"><div class="nh"><i class="h"></i>Что пишем нейросети<span>перевод · 30 с</span></div><div class="nb">
+<pre style="font-size:14px;line-height:1.7;white-space:pre-wrap"><em>0–4 с, кадр 1:</em> лист идёт по мху.
+<b>СКЛЕЙКА</b>
+<em>4–6 с, кадр 2:</em> крупно глаза, зрачки смотрят вправо.
+<b>СКЛЕЙКА</b>
+<em>6–9 с, кадр 3:</em> из-за листа видна белка.</pre></div>
+      <div class="strip" style="grid-template-columns:repeat(3,minmax(0,1fr));padding:0 10px 10px">
+        <figure><img src="m/hf/g_leaf.jpg" alt="Лист с глазами"><figcaption>shot 1–2</figcaption></figure>
+        <figure><img src="m/hf/g_eye.jpg" alt="Глаз белки макро"><figcaption>shot 3</figcaption></figure>
+        <figure><img src="m/hf/g_squirrel.jpg" alt="Белка с гугликами"><figcaption>финал сцены</figcaption></figure>
+      </div></div>
+  </div>
+</section>
+
+<section class="s" id="s11">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЕ 07 · ПРАВИМ</p>
+  <h2 class="rv">Не вышло — <em>меняем слова</em></h2>
+  <p class="t2 rv d1">Один кадр, три попытки.</p>
+  <div class="g c3" style="margin-top:10px">
+    <div class="nd rv d1"><div class="nh"><i></i>попытка 1<span>15 с</span></div><div class="nb"><p class="ver">Камера отъезжает назад</p></div><div class="lab"><span>отъезд назад</span><b>v1</b></div></div>
+    <div class="nd rv d2"><div class="nh"><i></i>попытка 2<span>15 с</span></div><div class="nb"><p class="ver">Крупнее, камера смотрит сверху</p></div><div class="lab"><span>подъём и взгляд вниз</span><b>v2</b></div></div>
+    <div class="nd rv d3"><div class="nh"><i class="h"></i>попытка 3<span>26 с</span></div><div class="nb"><p class="ver">Держим план <b>дольше</b>: 26 с</p></div><div class="lab"><span>пауза важнее действия</span><b>v3</b></div></div>
+  </div>
+  
+</section>
+
+<section class="s" id="s16">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЕ 09 · МОНТАЖ</p>
+  <div class="g split" style="grid-template-columns:minmax(0,1fr) auto;align-items:center">
+    <div>
+      <h2 class="rv">Ролик собирается <em>на монтаже</em></h2>
+      <ul class="lst rv d1"><li><span>Музыка — на монтаже</span></li><li><span>Планы по 1–2 секунды</span></li><li><span>Субтитры крупно</span></li><li><span>Проверь руки и лица</span></li></ul>
+    </div>
+    <div class="nd rv d2"><div class="nh"><i class="h"></i>Preview · VAELO<span>9:16</span></div><div class="nb np"><video class="vert" src="m/vaelo_v.mp4" muted loop playsinline preload="none"></video></div></div>
+  </div>
+</section>
+
+<section class="s" id="s17">
+  <p class="mono rv" style="color:var(--holo);margin-bottom:6px">ЗАНЯТИЯ 07–10</p>
+  <h2 class="rv">Частые ошибки <em>и как их исправить</em></h2>
+  <div class="g c4" style="margin-top:16px"><div class="nd rv d1"><div class="nh"><i></i>ошибка<span>01</span></div><div class="nb"><p style="font:300 24px/1.15 Flex;margin:0 0 10px">Лишний человек в кадре</p><p class="t2" style="font-size:15px;margin:0 0 12px">Нейросеть дорисовала того, кого не просили.</p><p style="font-size:15px;margin:0;color:var(--holo)">✓ Прямо напиши: «без людей».</p></div></div><div class="nd rv d2"><div class="nh"><i></i>ошибка<span>02</span></div><div class="nb"><p style="font:300 24px/1.15 Flex;margin:0 0 10px">Камера дёргается</p><p class="t2" style="font-size:15px;margin:0 0 12px">В конце кадра камера резко ускоряется.</p><p style="font-size:15px;margin:0;color:var(--holo)">✓ Попроси: «ровно, без ускорения».</p></div></div><div class="nd rv d3"><div class="nh"><i></i>ошибка<span>03</span></div><div class="nb"><p style="font:300 24px/1.15 Flex;margin:0 0 10px">Всё выглядит дёшево</p><p class="t2" style="font-size:15px;margin:0 0 12px">Без фото нейросеть рисует «среднее».</p><p style="font-size:15px;margin:0;color:var(--holo)">✓ Дай ей фото настоящего места.</p></div></div><div class="nd rv d4"><div class="nh"><i></i>ошибка<span>04</span></div><div class="nb"><p style="font:300 24px/1.15 Flex;margin:0 0 10px">Красиво, но не продаёт</p><p class="t2" style="font-size:15px;margin:0 0 12px">Ролик придуман из головы.</p><p style="font-size:15px;margin:0;color:var(--holo)">✓ Сначала разбери 3 сильные рекламы.</p></div></div></div>
+</section>
+
+<section class="s" id="s18">
+  <div class="g split" style="grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:center">
+    <div>
+      <h1 class="rv">Следующий ролик — <em>твой</em></h1>
+      <p class="t2 rv d1" style="margin:16px 0 22px">Пройди бриф — 5 минут.</p>
+      <a class="btn rv d2" href="brief.html">Пройти бриф →</a>
+    </div>
+    <div class="nd rv d2"><div class="nh"><i class="h"></i>Старт<span>01</span></div><div class="nb cons">
+      &gt; бриф: 5 минут<br>&gt; ролик, который нравится<br>&gt; отправка в Telegram<br>&gt; ждём тебя_</div></div>
+  </div>
+</section>
+
+</main>
+<nav class="bar" aria-label="Слайды"><button id="pv" aria-label="Назад">← prev</button><button id="nx" aria-label="Вперёд">Queue next →</button><div class="q" id="q"></div></nav>
+
+<script>
+{
+const deck=document.getElementById('deck'),S=[...deck.querySelectorAll('.s')],pad=n=>String(n).padStart(2,'0');
+const q=document.getElementById('q');q.innerHTML=S.map(()=>'<i></i>').join('');const Q=[...q.children],cnt=document.getElementById('cnt');
+let cur=0;
+const go=i=>{i=Math.max(0,Math.min(S.length-1,i));S[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
+document.getElementById('pv').onclick=()=>go(cur-1);document.getElementById('nx').onclick=()=>go(cur+1);
+document.getElementById('start').onclick=e=>{e.preventDefault();go(1)};
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
+const io=new IntersectionObserver(es=>{for(const e of es){const vs=e.target.querySelectorAll('video');
+ if(e.isIntersecting&&e.intersectionRatio>.55){cur=S.indexOf(e.target);e.target.classList.add('act');Q.forEach((d,j)=>{d.className=j===cur?'on':j<cur?'done':''});cnt.textContent=pad(cur+1)+' / '+S.length;
+  vs.forEach(v=>{v.preload='auto';if(v.classList.contains('sync'))v.currentTime=0;const p=v.play();if(p)p.catch(()=>{})});if(cur===0)countUp();wires()}
+ else{vs.forEach(v=>v.pause());if(!e.isIntersecting)e.target.classList.remove('act')}}},{root:deck,threshold:[0,.6]});
+S.forEach(s=>io.observe(s));
+let counted=false;function countUp(){if(counted)return;counted=true;for(const sp of document.querySelectorAll('.box span')){const t=+sp.dataset.p,lab=sp.textContent.replace(/[0-9 %]+$/,'');let v=0;const id=setInterval(()=>{v=Math.min(t,v+Math.max(1,Math.ceil((t-v)/6)));sp.textContent=lab+' '+v+' %';if(v>=t)clearInterval(id)},70)}}
+const tc=document.getElementById('tc'),t0=performance.now();
+setInterval(()=>{const t=((performance.now()-t0)/1000)%60;tc.textContent='00:'+pad(Math.floor(t))+':'+pad(Math.floor((t%1)*24))},1000/12);
+/* провода между нодами по порядку */
+function wire(svgId,gridId){const svg=document.getElementById(svgId),g=document.getElementById(gridId);if(!svg||!g)return;const R=svg.getBoundingClientRect(),N=[...g.children];let o='';
+ for(let i=0;i<N.length-1;i++){const a=N[i].getBoundingClientRect(),b=N[i+1].getBoundingClientRect();let x1,y1,x2,y2;
+  if(Math.abs(a.top-b.top)>5)continue;x1=a.right-R.left;y1=a.top-R.top+14;x2=b.left-R.left;y2=b.top-R.top+14;
+  const dx=Math.max(40,Math.abs(x2-x1)/2);o+=`<path d="M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}"/><circle cx="${x1}" cy="${y1}" r="3.5"/><circle cx="${x2}" cy="${y2}" r="3.5"/>`}
+ svg.innerHTML=o}
+function wires(){wire('wb','bflow');wire('w13','vaelo');wire('wvg','vgflow')}
+addEventListener('resize',wires);(document.fonts?document.fonts.ready:Promise.resolve()).then(wires);
+/* бары генераций */
+const F=[['3rd · satire',1125],['2nd · Googly',644],['Hide and Seek',611],['1st · ANTHROPY',584],['Leviathan',533],['HOMEWARD',320],['Locker',242],['THE HUNT',171],['KARP',97],['DREAMER',79]];
+if(document.getElementById('bars'))document.getElementById('bars').innerHTML=F.map(([n,v])=>`<div><span style="text-align:left;color:var(--paper)">${n}</span><i><b style="width:${v/1125*100}%"></b></i><span>${v}</span></div>`).join('')+'<div><span style="text-align:left">медиана</span><i><b style="width:'+(346/1125*100)+'%;background:var(--line2);outline:1px solid var(--holo)"></b></i><span>346</span></div>';
+}
+</script>
+</body>
+</html>

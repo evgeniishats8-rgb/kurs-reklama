@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бриф ученика · JDROBYSHEV</title>
+<style>
+@font-face{font-family:Flex;src:url(m/f/roboto-flex-cyrillic-full-normal.woff2) format("woff2");font-weight:100 1000;font-stretch:25% 151%;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Flex;src:url(m/f/roboto-flex-latin-full-normal.woff2) format("woff2");font-weight:100 1000;font-stretch:25% 151%;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193}
+@font-face{font-family:Onest;src:url(m/f/onest-cyrillic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Onest;src:url(m/f/onest-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Mono;src:url(m/f/jetbrains-mono-cyrillic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Mono;src:url(m/f/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+/* VOICE: рабочая тетрадь режиссёра, коротко и по делу
+   IDEA: как сайт JDROBYSHEV: холст ComfyUI в точку, шапка-нода Note, ноды с моно-шапками
+   PICTURE: шапка без картинки, всё живое — в презе
+   COLOUR and TYPE: токены сайта: #09090b, панели #0f1013, бумага #e9e7e1, голо #8fd6ff; Roboto Flex тонкий + Onest + JetBrains Mono
+   LAYOUT: шапка, бриф одной колонкой, модули строками-нодами, итог с кнопкой TG */
+:root{color-scheme:dark;--bg:#09090b;--ink:#e9e7e1;--mut:#8b8a86;--line:rgba(233,231,225,.13);--card:#0f1013;--bar2:#15161a;--band:#09090b;--bandink:#e9e7e1;--rec:#8fd6ff;--ok:#8fd6ff;--g:#8fd6ff;--c:#8fd6ff;--y:#8fd6ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Onest,system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(rgba(233,231,225,.1) 1px,transparent 1.2px);background-size:22px 22px;-webkit-font-smoothing:antialiased}
+b,strong{font-weight:500}
+h1,h2,h3{font-family:Flex,system-ui,sans-serif;font-weight:260;font-stretch:96%;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-weight:260;line-height:1.02;letter-spacing:-.03em;font-size:clamp(40px,5.4vw,78px);margin:0 0 14px}
+h2{font-size:clamp(30px,3.6vw,50px);font-weight:260;line-height:.95;margin-bottom:16px;letter-spacing:-.01em}
+h3{font-size:22px;font-weight:300}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:transparent;color:var(--bandink);padding-top:clamp(28px,6vh,70px)}.node{background:var(--card);border:1px solid var(--line);border-radius:7px;overflow:hidden}.nh{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;background:var(--bar2);border-bottom:1px solid var(--line);font:400 11px/1 Mono,monospace;color:#c9c7c0}.nh i{width:7px;height:7px;border-radius:50%;background:var(--rec);box-shadow:0 0 8px var(--rec)}.nh span{margin-left:auto;color:#5b5b59}.nbx{padding:clamp(16px,2.4vw,30px)}h1 em,h2 em{font-style:normal;color:var(--rec)}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;font:400 11.5px/1.4 Mono,monospace;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}.meta span{display:block;color:#5b5b59}.meta div:nth-child(n+3){text-align:right}
+.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+
+.hero p{color:#c9c7c0;font-size:17px}.deckl{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--rec);color:#05121a;font:400 14px/1 Mono,monospace;text-decoration:none;border-radius:4px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:rgba(9,9,11,.92)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:9px 12px;border:1px solid var(--line);border-radius:4px;font:400 12px/1 Mono,monospace}
+nav a:hover{border-color:var(--ink)}
+.rec{display:inline-flex;align-items:center;gap:8px;font:400 12px/1 Mono,monospace}
+.rec i{width:7px;height:7px;border-radius:50%;background:var(--rec);display:block;animation:bl 1.2s steps(2) infinite}@keyframes bl{50%{opacity:.15}}
+.form{max-width:760px}
+.step{display:none}.step.on{display:block}
+.q{margin:0 0 22px}
+.q label.t{display:block;font-weight:400;margin-bottom:6px}
+.q small{display:block;color:var(--mut);margin:-2px 0 8px;font-size:14px}
+input[type=text],textarea,select{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:12px 14px;min-height:46px}
+textarea{min-height:92px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.chip:focus-within{outline:3px solid var(--rec);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{padding:10px 14px;border:1px solid var(--line);border-radius:5px;background:var(--card);min-height:44px;display:flex;align-items:center;font-size:15px}
+.chip input:checked+span{background:var(--rec);color:#05121a;border-color:var(--rec)}
+.lvl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;margin-bottom:10px}
+.lvl .chips{grid-column:1/-1}
+.bar{height:2px;background:var(--line);border-radius:0;margin:8px 0 22px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--rec);width:0;transition:width .3s}
+.nav2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:400 13px/1 Mono,monospace;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.tg{background:#229ED9;border-color:#229ED9;color:#fff}
+.mut{color:var(--mut);font-size:14px}
+.result{display:none;margin-top:28px;border-top:1px solid var(--ink);border-radius:0;padding:clamp(18px,3vw,28px)}
+.result.on{display:block}
+.result pre{white-space:pre-wrap;font:400 13px/1.6 Mono,monospace;background:var(--card);padding:16px;border-radius:0;margin:14px 0;max-height:420px;overflow:auto}
+.pipe{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:18px 0 6px}
+.pipe div{border-top:1px solid var(--line);padding:14px 0 6px}
+.pipe b{display:block;font:300 22px/1.1 Flex,sans-serif;margin-bottom:4px}
+.mods{display:grid;gap:14px;margin-top:18px}
+details.m{border:1px solid var(--line);border-radius:7px;background:var(--card);margin-bottom:8px}.mods{gap:0!important}
+details.m[open]{border-color:var(--ink)}
+details.m summary{list-style:none;cursor:pointer;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+details.m summary::-webkit-details-marker{display:none}
+.tag{font:400 11px/1 Mono;padding:7px 10px;border-radius:999px;background:var(--card);white-space:nowrap}
+.tag.start{background:var(--rec);color:#05121a}.tag{border-radius:3px}
+.tag.fast{background:var(--line)}.tag.deep{background:transparent;border:1px solid var(--rec);color:var(--rec)}
+.gap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.gap div{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--card)}.gap b{display:block;font:300 34px/1 Flex,sans-serif;margin:6px 0}.gap small{font:400 11px/1.3 Mono,monospace;color:var(--mut)}.gap i{display:block;height:4px;background:var(--line);margin-top:8px}.gap i u{display:block;height:100%;background:var(--rec)}
+@media(max-width:700px){.gap{grid-template-columns:1fr 1fr}}
+.num{font-family:Mono,monospace;font-weight:300;font-size:13px;color:var(--rec);width:34px;text-align:center}
+.mb{padding:0 20px 20px 68px}
+.mb h4{margin:16px 0 6px;font-size:15px}
+.mb ul{margin:0;padding-left:20px}.mb li{margin:4px 0;max-width:70ch}
+.task{background:var(--card);border-radius:0;padding:12px 14px;margin-top:12px}
+.done{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:400}
+.done input{width:22px;height:22px;accent-color:var(--ok)}
+details.m.ok summary .num{color:var(--ok)}
+code{font-size:14px;background:var(--card);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.prog{font-weight:400;margin-top:6px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:700px){.meta{grid-template-columns:1fr 1fr}.meta div:nth-child(n+3){display:none}.meta div:nth-child(2){text-align:right}}
+@media(max-width:600px){.mb{padding:0 16px 18px}details.m summary{grid-template-columns:auto minmax(0,1fr);padding:16px}details.m summary .tag{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:reduce){.bar b{transition:none}}
+.howl{font:400 11px/1 Mono,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:22px 0 10px}
+.howto{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.howto li{display:flex;gap:12px;border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--card)}
+.howto b{font:300 30px/1 Flex,sans-serif;color:var(--rec)}
+.howto strong{display:block;font-weight:600;margin-bottom:4px}
+.howto span{font-size:14px;line-height:1.4;color:var(--mut)}.howto strong{color:var(--ink2,inherit)}
+.ghostl{background:transparent!important;border:1px solid var(--line)!important;color:inherit!important;margin-left:8px}
+.tabs{list-style:none;padding:0;margin:14px 0 8px;display:flex;flex-wrap:wrap;gap:6px}
+.tabs li{font:400 12px/1 Mono,monospace;padding:8px 10px;border:1px solid var(--line);border-radius:5px;color:var(--mut)}
+.tabs li.on{border-color:var(--rec);color:var(--rec)}.tabs li.done{color:inherit}
+@media(max-width:800px){.howto{grid-template-columns:1fr 1fr}}@media(max-width:500px){.howto{grid-template-columns:1fr}}
+.flags{list-style:none;padding:0;margin:8px 0}.flags li{border-left:2px solid var(--rec);padding:6px 10px;margin:6px 0;background:var(--card)}
+.attach{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border:1px dashed var(--line);border-radius:6px;cursor:pointer;font-size:15px}
+.attach:hover{border-color:var(--rec);color:var(--rec)}
+.refl{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.refl figure{margin:0;width:160px}.refl video,.refl img{width:160px;height:90px;object-fit:cover;border-radius:5px;background:#000;display:block}
+.refl figcaption{font:400 11px/1.3 Mono,monospace;color:var(--mut);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tgnote b{color:var(--rec)}
+.teaser{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}.teaser h3{margin:0 0 6px}
+.teaser .tl{font:400 11px/1 Mono,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
+.tg3,.tg4{display:grid;gap:10px}.tg3{grid-template-columns:repeat(3,minmax(0,1fr))}.tg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.teaser figure{margin:0}.teaser img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+.teaser figcaption{font-size:13px;color:var(--mut);margin-top:5px}.teaser .cred{font:400 11px/1.3 Mono,monospace;color:var(--mut);margin-top:12px}
+@media(max-width:700px){.tg3,.tg4{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div class="node"><div class="nh"><i></i>Note · JDROBYSHEV*<span>#01</span></div><div class="nbx">
+    <h1>Бриф <em>ученика</em></h1>
+    <p style="max-width:60ch">11 вопросов, 5 минут. Ответь и отправь.</p>
+    <a class="deckl" href="#brief">Начать бриф ↓</a> <a class="deckl ghostl" href="index.html">Презентация курса</a>
+    
+  </div></div>
+</div></header>
+
+<nav class="scroll" aria-label="Разделы"><a href="#brief">Бриф</a><a href="index.html">Преза курса</a></nav>
+
+<section class="band" id="brief"><div class="wrap"><div class="form">
+  <h2>Бриф ученика</h2>
+  <p class="mut">Отвечай как есть. Пустое можно пропустить.</p>
+  <ol class="tabs" id="tabs"><li>1 · О тебе</li><li>2 · Цель</li><li>3 · Уровень</li></ol><div class="bar"><b id="barb"></b></div>
+  <form id="f" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+    <div class="step on" data-s="0">
+      <h3 style="margin-bottom:16px">О тебе</h3>
+      <div class="q"><label class="t" for="name">Как тебя зовут</label><input type="text" id="name" name="name" placeholder=""></div>
+      <div class="q"><label class="t" for="tg">Твой Telegram</label><input type="text" id="tg" name="tg" placeholder="@ник"></div>
+      <div class="q"><span class="t" style="font-weight:600;display:block;margin-bottom:8px">Чем занимаешься</span><div class="chips" data-n="job" data-one></div></div>
+      <div class="q"><span class="t" style="font-weight:600;display:block;margin-bottom:8px">Зачем тебе это</span><div class="chips" data-n="why" data-one></div></div>
+    </div>
+    <div class="step" data-s="1">
+      <h3 style="margin-bottom:16px">Цель</h3>
+      <div class="q"><label class="t" for="first">Какой ролик хочешь сделать первым</label><textarea id="first" name="first" placeholder="Например: реклама моей кофейни" rows="2"></textarea></div>
+      <div class="q"><span class="t" style="font-weight:600;display:block;margin-bottom:8px">Какой стиль нравится</span><div class="chips" data-n="style"></div></div>
+      <div class="q"><label class="t" for="refs">Ролик, который нравится</label><textarea id="refs" name="refs" placeholder="Вставь ссылку или прикрепи файл" rows="2"></textarea><label class="attach"><input type="file" id="refv" accept="video/*,image/*" multiple hidden>📎 Прикрепить видео</label><div id="refl" class="refl"></div></div>
+    </div>
+    <div class="step" data-s="2">
+      <h3 style="margin-bottom:16px">Уровень</h3>
+      <div class="q"><span class="t" style="font-weight:600;display:block;margin-bottom:8px">Как у тебя получается</span><small>0 — не пробовал · 3 — делаю за деньги</small><div id="levels"></div></div>
+      <div class="q"><span class="t" style="font-weight:600;display:block;margin-bottom:8px">Часов в неделю на учёбу</span><div class="chips" data-n="hours" data-one></div></div>
+      <div class="q"><span class="t" style="font-weight:600;display:block;margin-bottom:8px">Бюджет на нейросети в месяц</span><div class="chips" data-n="budget" data-one></div></div>
+      <div class="q"><span class="t" style="font-weight:600;display:block;margin-bottom:8px">Делал видео нейросетью из кадров (шотов)?</span><div class="chips" data-n="shots" data-one></div></div>
+    </div>
+    <div class="nav2" style="margin-top:6px">
+      <button type="button" class="ghost" id="back">Назад</button>
+      <button type="button" id="next">Дальше</button>
+      <span class="mut" id="stepl"></span>
+    </div>
+  </form>
+
+  <div class="result" id="res" aria-live="polite">
+    <h2>Готово</h2>
+    <div id="resh"></div>
+    <pre id="rest" hidden></pre>
+    <div class="nav2">
+      <button type="button" class="tg" id="send">Отправить</button>
+    </div>
+    <p class="mut" id="tgnote" style="margin-top:10px">Откроется Telegram — выбери чат и отправь.</p>
+    <div class="teaser"><h3>Скоро сделаешь так же</h3><p class="tl">Карточки персонажей</p><div class="tg3"><figure><img src="m/hf/googly_squirrel.jpg" alt="Белка" loading="lazy"><figcaption>Белка</figcaption></figure><figure><img src="m/hf/googly_kids.jpg" alt="Дети" loading="lazy"><figcaption>Дети</figcaption></figure><figure><img src="m/hf/googly_plane.jpg" alt="Самолёт" loading="lazy"><figcaption>Самолёт</figcaption></figure></div><p class="tl">Готовые кадры из мультика</p><div class="tg4"><figure><img src="m/hf/g_squirrel.jpg" alt="Белка в лесу" loading="lazy"><figcaption>Белка в лесу</figcaption></figure><figure><img src="m/hf/g_leaf.jpg" alt="Лист оживает" loading="lazy"><figcaption>Лист оживает</figcaption></figure><figure><img src="m/hf/g_car.jpg" alt="Машина" loading="lazy"><figcaption>Машина</figcaption></figure><figure><img src="m/hf/g_nose.jpg" alt="Ракета" loading="lazy"><figcaption>Ракета</figcaption></figure></div><p class="cred">Мультфильм Googly · автор @machinamachina</p></div>
+  </div>
+</div></div></section>
+
+<section class="band" id="program" hidden><div class="wrap">
+  <h2>Твоя программа: <em>10 модулей</em></h2>
+  <p>В каждом модуле: что понять, что сделать и по какому признаку модуль сдан. Отмечай сданные, прогресс сохраняется в этом браузере. После брифа метки покажут, откуда стартовать.</p>
+  <p class="prog" id="prog"></p>
+  <div class="mods" id="mods"></div>
+</div></section>
+
+
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const OPT={
+ job:['дизайн / моушн','монтаж / видео','маркетинг / SMM','свой бизнес','другое'],
+ why:['реклама своего бизнеса','работа на клиентов','для себя'],
+ style:['как снято на телефон','мини-фильм','дорого, продукт крупно','юмор','мультяшный'],
+ budget:['0 ₪','до 100 ₪','100–300 ₪','больше 300 ₪'],
+ hours:['2–3 часа','5–7 часов','10+ часов'],
+ shots:['нет, ни разу','пробовал пару раз','собираю ролик из нескольких шотов']
+};
+const LV=[['copy','Идея и сценарий'],['img','Картинки'],['vid','Видео'],['edit','Монтаж'],['eng','Английский для нейросетей'],['mkt','Запуск рекламы']];
+for(const el of document.querySelectorAll('.chips[data-n]')){
+  const n=el.dataset.n,one=el.hasAttribute('data-one');
+  el.innerHTML=OPT[n].map((o,i)=>`<label class="chip"><input type="${one?'radio':'checkbox'}" name="${n}" value="${esc(o)}" id="${n}${i}"><span>${esc(o)}</span></label>`).join('');
+}
+$('#levels').innerHTML=LV.map(([k,t])=>`<div class="lvl"><span>${t}</span><div class="chips">${[0,1,2,3].map(v=>`<label class="chip"><input type="radio" name="${k}" value="${v}" id="${k}${v}"><span>${v}</span></label>`).join('')}</div></div>`).join('');
+
+const PIPE=[
+ ['Бриф','Кто покупатель, его боль, результат, оффер. Одна строка смысла до любой картинки.'],
+ ['Сценарий','8–12 планов по 1–2 с: крючок, боль, показ результата, оффер, призыв.'],
+ ['Листы','Лист героя на сером фоне, лист продукта, у каждого имя: @hero, @course.'],
+ ['Локации','Пустая плита без людей с камерой в цифрах, реверс той же комнаты.'],
+ ['Первый кадр','Ключевой кадр картинкой с листами на входе и стиль-замком.'],
+ ['Шот','Картинка → видео в Seedance: блоки, роли референсов, актёрская задача.'],
+ ['Черновик','Дёшево на пробу, отбор игры и тайминга, потом перерендер лучшего.'],
+ ['Звук и монтаж','Музыка отдельно, голос, шумы, субтитры, 9:16, проверка брака.'],
+ ['Тест','3 крючка на одно тело ролика, смотрим досмотры 3 с, клики и цену заявки.']
+];
+if($('#pipe'))$('#pipe').innerHTML=PIPE.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+
+const RULES=[
+ ['Пиши по-английски и длинно','У сильных работ медиана промта около 2000 знаков. Короткий промт — модель додумывает за тебя.'],
+ ['Стиль-замок','Один блок стиля (цвет 60:30:10, плёнка Kodak Vision3 250D, 35 мм) копируешь в каждый шот слово в слово.'],
+ ['Запрещай конкретно','«no new people, no added objects», «not a thick rope, not a metal cross». Модель рисует то, что не запрещено.'],
+ ['Цифры вместо слов','«0–5s», «камера 3–4 м, наклон 35°, 24 мм», «12 планов, склейка каждые 2,5 с».'],
+ ['Камера — только словами камеры','Не пиши слова-ассоциации («surf feeling») — модель дорисует серфера. Штатив запирай: «no push, no pan, no zoom, no shake».'],
+ ['Плавно, без рывка','«one steady, moderate, constant speed, no acceleration, gently eases to a stop».'],
+ ['Реклама: защитные фразы','«No floating props, no identity drift, no jitter, feet stay grounded». Для реализма: «NOT CGI, not a stock photo».'],
+ ['Музыка — на монтаже','В генерации «no background music, no subtitles». Голос и диалог дословно в кавычках.'],
+ ['Не из головы','Сначала разбери 3–5 лучших реклам жанра по кадрам и повтори их грамматику, а не придумывай с нуля.']
+];
+if($('#rl'))$('#rl').innerHTML=RULES.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+
+const MODS=[
+ {t:'Про что ролик и чем зацепить',w:'1 неделя',k:'copy',
+  why:['Реклама продаёт изменение: «было так → стало так». Картинка вторична: у финалистов красивая картинка — одна шестая оценки, наравне с историей, звуком, монтажом, арт-дирекшеном и оригинальностью.','Формула одной строки: кто покупатель → его боль → результат с продуктом → почему вы → что сделать сейчас.','Крючок живёт первые 2 секунды: вопрос-боль, неожиданный кадр, результат в начале («вот что будет через неделю»).'],
+  task:'Напиши логлайн рекламы в одну строку, 3 боли покупателя его словами и 10 крючков на первые 2 секунды.',
+  ok:'Один крючок можно прочитать вслух за 2 секунды, и человек из ЦА понимает, про него ли это.'},
+ {t:'Какие нейросети брать и сколько стоит',w:'3–4 дня',k:'img',
+  why:['Картинки: Nano Banana Pro, Seedream, GPT Image, Soul в Higgsfield. Видео: Seedance — главная модель у 82 из 154 финалистов, дальше Kling и Veo. Голос и музыка: ElevenLabs. Монтаж: DaVinci Resolve или CapCut.','Объём: медиана 346 генераций на фильм, около 60 на минуту экрана. На 30-секундную рекламу закладывай 40–80 генераций с черновиками.','Быстрые пробы — на Fast-версиях и в низком разрешении, чистовик — только одобренного дубля.'],
+  task:'Сгенерируй одного героя тремя моделями картинок по одному промту, сравни лицо, свет и руки. Посчитай, сколько стоила одна удачная картинка.',
+  ok:'Ты знаешь, какой моделью делаешь кадры, какой видео и сколько стоит ролик на 30 секунд.'},
+ {t:'Сценарий: что в каждом кадре',w:'1 неделя',k:'copy',
+  why:['Структура 30 секунд: 0–2 с крючок, 2–8 с боль и ситуация, 8–20 с показ результата, 20–27 с оффер, 27–30 с призыв.','Короткие планы по 1–2 секунды держат внимание лучше пустых планов по 3 с. Один план — одно действие и одно движение камеры.','Не придумывай из головы: разбери 3–5 лучших реклам жанра по кадрам (длина плана, крупность, где текст) и повтори их грамматику.'],
+  task:'Разбери 3 рекламы из своей ниши по кадрам. Сделай таблицу раскадровки своего ролика на 8–12 планов: время, что в кадре, камера, текст на экране, звук.',
+  ok:'По таблице другой человек может нарисовать каждый кадр, не задавая вопросов.'},
+ {t:'Рисуем героя, продукт и место',w:'1 неделя',k:'img',
+  why:['Лист героя (turnaround): один кадр 16:9 на однотонном сером, 3–4 вида в полный рост в один ряд (спереди, ¾, профиль, сзади) плюс крупный портрет. Описание через силуэт, возраст, лицо, одежду с фактурой и одну черту характера. В конце «No text, no labels».','Лист продукта на белом: спереди, ¾ и крупная деталь. Продукт — то, что продаёшь: упаковка, экран приложения, блюдо, результат услуги.','Локация: пустая плита «совершенно пусто, без людей», камера в метрах и градусах (3–4 м, 35°, 24 мм), место для героя оставлено. Реверс: «это противоположный вид той же комнаты».','Каждому ассету имя — @hero, @course, @studio — одинаковое во всех промтах.'],
+  task:'Сделай лист себя или ИИ-двойника по 3–5 своим фото, лист своего продукта и одну локацию с реверсом.',
+  ok:'Герой узнаётся на всех видах, на листе нет текста, у локации есть вид в обе стороны.'},
+ {t:'Как объяснить нейросети, что нарисовать',w:'1 неделя',k:'img',
+  why:['STYLE LOCK — блок, который копируется в каждый кадр слово в слово: формат, цвет 60:30:10 (основной, второй, акцент), плёнка и оптика (Kodak Vision3 250D, 35 мм), свет.','Для UGC-стиля свой словарь: «shot on iPhone, computational photography, flattened midtones, no beauty filters, slightly imperfect crop».','Запреты конкретные: «NOT CGI, NOT concept art, not a stock photo», «no text», «no new people». Правка готовой картинки: «убери X, больше ничего не меняй».'],
+  task:'Напиши стиль-замок своей рекламы и сделай первые кадры всех планов раскадровки с листами на входе.',
+  ok:'Положи кадры в ряд: они выглядят как один ролик, а не как девять разных.'},
+ {t:'Оживляем картинку',w:'1–2 недели',k:'vid',
+  why:['Промт шота блоками: SCENE CONTEXT → ACTIVE REFERENCES (у каждой картинки роль: «только внешность, НЕ ракурс, НЕ свет») → LOCATION MAP (кто где, слева или справа) → FORMAT (один план без склеек или склейки по таймкоду) → CAMERA → ACTING TASK → AUDIO → EXCLUSIONS.','Актёрская задача: что герой хочет, что мешает, «работа идёт в глазах». Модель играет намерение, а не «улыбается и машет».','Таймкоды внутри шота: «[0s–2.5s] …». Камеру без склеек запирай: «one continuous shot, camera does not cut on its own».','Защитные фразы рекламы: «No floating props, no identity drift, no jitter, feet stay grounded».'],
+  task:'Оживи 3 кадра из раскадровки: один статичный план, один с движением камеры, один с игрой героя.',
+  ok:'Лицо не плывёт, руки целые, лишних людей и предметов нет, движение ровное без рывка в конце.'},
+ {t:'Сначала пробы, потом финал',w:'3–4 дня',k:'vid',
+  why:['Пробы делаешь дёшево (480p или Fast), на них ловишь игру и тайминг. Одобренный дубль перерендериваешь: «тот же план, кадр, движение, тайминг, игра — подними только разрешение и детали».','Неудачную деталь чинишь правкой видео: «измени ТОЛЬКО X, всё остальное как в исходнике». Длинный план растишь через Extend.','Веди журнал: промт, модель, кредиты, оценка дубля. Через 2 ролика ты знаешь свою цену секунды.'],
+  task:'Доведи один шот от черновика до 1080p и заполни журнал по всем пробам.',
+  ok:'В журнале видно, сколько проб ушло на удачный дубль и почему отбракованы остальные.'},
+ {t:'Голос, музыка и звуки',w:'3–4 дня',k:'edit',
+  why:['Звук включён в 97 % видео-генераций финалистов, но музыку в генерации выключают («no background music») и кладут на монтаже.','Реплики пишешь дословно в кавычках с ролями. Закадр — свой голос или ElevenLabs.','Шумы отдельно: «сухая запись, тишина до и после». Звук — такая же шестая часть оценки, как картинка.'],
+  task:'Запиши закадр на 30 секунд, подбери музыку по темпу монтажа и 5 шумов на ключевые действия.',
+  ok:'Ролик понятен с закрытыми глазами, а голос не тонет в музыке.'},
+ {t:'Собираем ролик',w:'1 неделя',k:'edit',
+  why:['Вертикаль 9:16, важное в центре, снизу и справа место под интерфейс площадки.','Крупные субтитры: большинство смотрит без звука. Финальный кадр — оффер и понятный призыв.','Проверка перед выгрузкой: руки и пальцы, дрейф лица, мигание, кривой текст в кадре, резкие скачки яркости. Версии 9:16, 1:1 и 16:9.'],
+  task:'Собери первую рекламу целиком и сделай 3 версии с разными крючками на одном теле ролика.',
+  ok:'Посторонний человек после просмотра пересказывает, что за продукт и что нужно сделать.'},
+ {t:'Запускаем рекламу',w:'2 недели',k:'mkt',
+  why:['Тестируешь крючки, а не всё сразу: 3 крючка × одно тело ролика. Меняешь одну вещь за раз.','Смотришь три цифры: досмотр первых 3 секунд, клики, цена заявки. Слабый крючок меняешь через неделю.','Каждый вывод записываешь: какой крючок, какой стиль, сколько стоило. Это твоя база для следующих роликов.'],
+  task:'Запусти 3 версии, через 7 дней сравни цифры и сделай новую версию из победителя.',
+  ok:'Есть победивший крючок и цена заявки, с которой можно масштабироваться.'}
+];
+
+let A={};
+const done=store.get('ii_done')||{};
+const KEY='ii_student';
+function readForm(){
+  const f=$('#f'),o={};
+  for(const el of f.querySelectorAll('input[type=text],textarea,select'))o[el.name]=el.value.trim();
+  for(const n of [...Object.keys(OPT),...LV.map(x=>x[0])]){
+    const v=[...f.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value);
+    o[n]=document.querySelector(`input[name="${n}"]`)?.type==='checkbox'?v:(v[0]??'');
+  }
+  return o;
+}
+function fillForm(o){
+  if(!o)return;const f=$('#f');
+  for(const el of f.querySelectorAll('input[type=text],textarea,select'))if(o[el.name]!=null)el.value=o[el.name];
+  for(const i of f.querySelectorAll('input[type=radio],input[type=checkbox]')){const v=o[i.name];i.checked=Array.isArray(v)?v.includes(i.value):v===i.value}
+}
+const SKN={copy:'идея и сценарий',img:'картинки',vid:'видео',edit:'монтаж',eng:'английский для нейросетей',mkt:'запуск рекламы'};
+function plan(o){
+  const lv=k=>o[k]===''||o[k]==null?0:+o[k];
+  const L={};LV.forEach(([k])=>L[k]=lv(k));
+  const avg=LV.reduce((a,[k])=>a+L[k],0)/LV.length;
+  const deep=MODS.map((m,i)=>!!(m.k&&L[m.k]<=1)||((i===4||i===5)&&L.eng<=1));
+  const fast=MODS.map((m,i)=>!deep[i]&&!!(m.k&&L[m.k]>=2));
+  let start=0;
+  if(L.copy>=2){start=1;if(L.img>=2&&L.vid>=2)start=2}
+  const W=[1,.5,1,1,1,1.5,.5,.5,1,2],pace={'2–3 часа':1.5,'5–7 часов':1,'10+ часов':0.7}[o.hours]||1;
+  let weeks=0;MODS.forEach((m,i)=>{if(i<start)return;weeks+=W[i]*(fast[i]?0.6:deep[i]?1.2:1)*pace});
+  weeks=Math.ceil(weeks);
+  const track=avg<0.8?['Новичок','полный трек: все занятия по порядку, больше разборов и готовых шаблонов']:avg<1.8?['Практик','стандартный трек: сильные темы быстро, слабые — с заданиями']:['Продвинутый','ускоренный трек: упор на свои проекты и разбор работ'];
+  const focus=LV.map(([k])=>k).filter(k=>L[k]<=1).sort((a,b)=>L[a]-L[b]).slice(0,3).map(k=>SKN[k]);
+  const strong=LV.map(([k])=>k).filter(k=>L[k]>=2).map(k=>SKN[k]);
+  const fl=[];
+  if(o.budget==='0 ₪')fl.push('Бюджет 0: черновики на бесплатных лимитах, платный рендер только для финала.');
+  if(o.hours==='2–3 часа')fl.push('Мало времени: одно задание в неделю, без дополнительных материалов.');
+  if(L.eng<=1)fl.push('Слабый английский: дать готовые шаблоны промтов и блоки-заготовки, учить править, а не писать с нуля.');
+  if(!o.refs&&!REFV.length)fl.push('Нет референсов: первым заданием собрать 5 роликов, которые нравятся.');
+  if(!o.first)fl.push('Нет своего продукта: дать учебный бриф на выдуманный продукт.');
+  if(o.why==='работа на клиентов'&&L.mkt<=1)fl.push('Хочет работать на клиентов: добавить упаковку услуги, портфолио и запуск рекламы.');
+  const st=o.style||[];
+  const kind=st.includes('как снято на телефон')?'UGC-ролик 15–20 с: живой крючок, продукт в деле, призыв':st.includes('мини-фильм')?'мини-история 30 с: было → стало с продуктом':st.includes('дорого, продукт крупно')?'имиджевый ролик 20 с: продукт крупно, макро, свет':st.includes('мультяшный')?'мультяшный ролик 20 с с персонажем-талисманом':st.includes('юмор')?'короткий скетч 15 с с одной шуткой про продукт':'UGC-ролик 15–20 с — самый быстрый путь к первому результату';
+  const first=kind+(o.first?` — для «${o.first.length>80?o.first.slice(0,80)+'…':o.first}»`:'');
+  return {L,avg,deep,fast,start,weeks,track,focus,strong,flags:fl,first};
+}
+function summary(o,p){
+  const L=(a,b)=>`${a}: ${Array.isArray(b)?(b.join(', ')||'—'):(b||'—')}`;
+  return [`Бриф ученика: ${o.name||'без имени'}`,
+   L('Telegram',o.tg),L('Чем занят',o.job),L('Зачем',o.why),
+   L('Первый ролик',o.first),L('Стиль',o.style),L('Референсы',o.refs),...(REFV.length?[`Видео-референс: ${REFV.map(f=>f.name).join(', ')} (прикреплено в чате)`]:[]),
+   'Уровень 0–3: '+LV.map(([k,t])=>`${SKN[k]} ${p.L[k]}`).join(', '),
+   L('Время',o.hours),L('Бюджет',o.budget),L('Видео из шотов',o.shots),
+   ].join('\n');
+}
+let step=0;const N=3;
+function show(){
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===step));
+  $('#barb').style.width=((step+1)/N*100)+'%';
+  $('#back').style.visibility=step?'visible':'hidden';
+  $('#next').textContent=step===N-1?'Получить результат':'Дальше';
+  $('#stepl').textContent=step===N-1?'Последний экран: жми «Получить результат»':`Шаг ${step+1} из ${N}`;
+  document.querySelectorAll('#tabs li').forEach((t,i)=>{t.className=i===step?'on':i<step?'done':''});
+}
+function renderMods(p){
+  $('#mods').innerHTML=MODS.map((m,i)=>{
+    let tag=`<span class="tag">${m.w}</span>`;
+    if(p&&i===p.start)tag='<span class="tag start">Начать здесь</span>';
+    else if(p&&i<p.start)tag='<span class="tag fast">Можно пропустить</span>';
+    else if(p&&p.deep[i])tag='<span class="tag deep">Копать глубже</span>';
+    else if(p&&p.fast[i])tag='<span class="tag fast">Ускоренно</span>';
+    return `<details class="m${done[i]?' ok':''}" id="m${i+1}"${p&&i===p.start?' open':''}><summary><span class="num">${i+1}</span><h3>${m.t}</h3>${tag}</summary><div class="mb"><h4>Что понять</h4><ul>${m.why.map(x=>`<li>${x}</li>`).join('')}</ul><div class="task"><b>Задание.</b> ${m.task}</div><div class="task"><b>Сдано, если</b> ${m.ok.charAt(0).toLowerCase()+m.ok.slice(1)}</div><label class="done"><input type="checkbox" data-i="${i}"${done[i]?' checked':''}> Модуль сдан</label></div></details>`}).join('');
+  const c=Object.values(done).filter(Boolean).length;
+  $('#prog').textContent=`Сдано ${c} из ${MODS.length}`;
+}
+function finish(){
+  A=readForm();store.set(KEY,A);
+  const p=plan(A),txt=summary(A,p);
+  $('#resh').innerHTML='<p style="font-size:20px">Ответы готовы. Осталось отправить.</p>';
+  $('#rest').textContent=txt;$('#res').classList.add('on');$('#f').toggleAttribute('hidden',true);
+  $('#res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#next').addEventListener('click',()=>{store.set(KEY,readForm());if(step<N-1){step++;show();$('#brief').scrollIntoView({block:'start'})}else finish()});
+$('#back').addEventListener('click',()=>{if(step>0){step--;show()}});
+$('#f').addEventListener('input',()=>store.set(KEY,readForm()));
+$('#f').addEventListener('submit',e=>e.preventDefault());
+let REFV=[];
+$('#refv').addEventListener('change',e=>{
+  REFV=[...e.target.files].filter(f=>f.size<=200*1024*1024);
+  $('#refl').innerHTML='';
+  for(const f of REFV){const fig=document.createElement('figure');const m=document.createElement(f.type.startsWith('image')?'img':'video');m.src=URL.createObjectURL(f);if(m.tagName==='VIDEO'){m.muted=true;m.playsInline=true;m.loop=true;m.autoplay=true}const c=document.createElement('figcaption');c.textContent=f.name;fig.append(m,c);$('#refl').append(fig)}
+});
+// Адрес приёмника (Google Apps Script). Пусто — отправка через окно Telegram.
+const ENDPOINT='';let FAILED=false;
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+if(ENDPOINT)$('#tgnote').textContent='';
+$('#send').addEventListener('click',async()=>{
+  const btn=$('#send');
+  let t=$('#rest').textContent;if(t.length>3500)t=t.slice(0,3490)+'…';
+  if(ENDPOINT&&!FAILED){
+    btn.disabled=true;btn.textContent='Отправляю…';$('#tgnote').textContent='';
+    try{
+      const MB=20*1024*1024,big=REFV.filter(f=>f.size>MB),files=[];
+      for(const f of REFV.filter(f=>f.size<=MB))files.push({name:f.name,type:f.type,data:await b64(f)});
+      const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({name:A.name,tg:A.tg,website:A.website,text:t,files})});
+      const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');
+      btn.textContent='Отправлено ✓';
+      $('#tgnote').textContent=big.length?'Ответы ушли. Видео больше 20 МБ не влезло — вставь на него ссылку.':'Ответы ушли. Спасибо!';
+      return;
+    }catch(e){btn.disabled=false;btn.textContent='Отправить ещё раз';$('#tgnote').textContent='Не получилось отправить. Нажми ещё раз — откроется Telegram.';FAILED=true;return}
+  }
+  if(REFV.length&&navigator.canShare&&navigator.canShare({files:REFV})){
+    try{await navigator.share({files:REFV,text:t});$('#tgnote').textContent='Готово: текст и видео ушли вместе.';return}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  const u='https://t.me/share/url?url='+encodeURIComponent('Бриф ученика')+'&text='+encodeURIComponent('\n'+t);
+  const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  if(REFV.length)$('#tgnote').innerHTML='<b>Не забудь видео:</b> в том же чате нажми 📎 и прикрепи '+(REFV.length>1?'файлы ':'файл ')+esc(REFV.map(f=>f.name).join(', '))+'.';
+});
+$('#mods').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;done[i]=e.target.checked;store.set('ii_done',done);e.target.closest('details').classList.toggle('ok',e.target.checked);$('#prog').textContent=`Сдано ${Object.values(done).filter(Boolean).length} из ${MODS.length}`});
+
+fillForm(store.get(KEY));show();renderMods(null);
+}
+</script>
+</body>
+</html>
