@@ -363,9 +363,12 @@ $('#refv').addEventListener('change',e=>{
   for(const f of REFV){const fig=document.createElement('figure');const m=document.createElement(f.type.startsWith('image')?'img':'video');m.src=URL.createObjectURL(f);if(m.tagName==='VIDEO'){m.muted=true;m.playsInline=true;m.loop=true;m.autoplay=true}const c=document.createElement('figcaption');c.textContent=f.name;fig.append(m,c);$('#refl').append(fig)}
 });
 // Адрес приёмника (Google Apps Script). Пусто — отправка через окно Telegram.
+// Ник преподавателя в Telegram без @: кнопка откроет чат с ним, ответы уже вписаны.
+const TG_USER='Jdrobyshev';
 const ENDPOINT='';let FAILED=false;
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 if(ENDPOINT)$('#tgnote').textContent='';
+else if(TG_USER)$('#tgnote').textContent='Откроется Telegram с готовым сообщением — останется нажать «Отправить».';
 $('#send').addEventListener('click',async()=>{
   const btn=$('#send');
   let t=$('#rest').textContent;if(t.length>3500)t=t.slice(0,3490)+'…';
@@ -380,6 +383,11 @@ $('#send').addEventListener('click',async()=>{
       $('#tgnote').textContent=big.length?'Ответы ушли. Видео больше 20 МБ не влезло — вставь на него ссылку.':'Ответы ушли. Спасибо!';
       return;
     }catch(e){btn.disabled=false;btn.textContent='Отправить ещё раз';$('#tgnote').textContent='Не получилось отправить. Нажми ещё раз — откроется Telegram.';FAILED=true;return}
+  }
+  if(TG_USER){
+    const a=document.createElement('a');a.href='https://t.me/'+TG_USER+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+    $('#tgnote').innerHTML=REFV.length?'Откроется чат — нажми «Отправить» в Telegram. <b>Видео:</b> там же нажми 📎 и прикрепи его.':'Откроется чат — нажми «Отправить» в Telegram.';
+    return;
   }
   if(REFV.length&&navigator.canShare&&navigator.canShare({files:REFV})){
     try{await navigator.share({files:REFV,text:t});$('#tgnote').textContent='Готово: текст и видео ушли вместе.';return}
